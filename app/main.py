@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from app.loader import load_pdf
 from app.chunker import chunk_text
-
+from app.embeddings import create_embeddings
 
 app = FastAPI(
     title="Persian RAG Chatbot",
@@ -24,12 +24,8 @@ if __name__ == "__main__":
 
     chunks = chunk_text(text)
 
-    print(f"Number of Chunks : {len(chunks)}")
+    print(f"Number of Chunks: {len(chunks)}")
 
-    print()
+    embeddings = create_embeddings(chunks)
 
-    print(f"Length of first chunk : {len(chunks[0])}")
-
-    print()
-
-    print(chunks[0])
+    print(f"Embedding Shape: {embeddings.shape}")
