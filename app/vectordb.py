@@ -1,6 +1,7 @@
 import faiss
 import json
 import numpy as np
+import os
 
 
 class VectorDB:
@@ -88,3 +89,15 @@ class VectorDB:
         ) as f:
 
             self.chunks = json.load(f)
+
+    def exists(
+        self,
+        index_path: str,
+        chunks_path: str
+    ):
+
+            return (
+                os.path.exists(index_path)
+                and
+                os.path.exists(chunks_path)
+            )

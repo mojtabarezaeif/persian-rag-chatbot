@@ -24,71 +24,92 @@ def root():
 
 if __name__ == "__main__":
 
-    # -----------------------------------
-    # Load PDF
-    # -----------------------------------
-    text = load_pdf("data/Report.pdf")
-
-    # -----------------------------------
-    # Chunking
-    # -----------------------------------
-    chunks = chunk_text(
-        text,
-        chunk_size=500,
-        overlap=100
-    )
-
-    print(f"Number of Chunks: {len(chunks)}")
-
-    # -----------------------------------
-    # Embedding
-    # -----------------------------------
-    embeddings = create_embeddings(chunks)
-
-    print(f"Embedding Shape: {embeddings.shape}")
-
-    # -----------------------------------
-    # Vector Database
-    # -----------------------------------
-    dimension = embeddings.shape[1]
-
-    db = VectorDB(dimension)
-
-    db.add(embeddings, chunks)
-
-    print("Embeddings stored successfully.")
+    db = VectorDB(384)
 
     # -----------------------------
-    # Save Vector Database
+    # Load Existing Vector Database
     # -----------------------------
 
-    db.save(
+    if db.exists(
         "storage/faiss.index",
         "storage/chunks.json"
-    )
+    ):
 
-    print()
+        db.load(
+            "storage/faiss.index",
+            "storage/chunks.json"
+        )
 
-    print("Vector Database Saved.")
-    # -----------------------------------
-    # Semantic Search
-    # -----------------------------------
+        print("Vector Database Loaded Successfully.")
+
+    else:
+
+        print("Building Vector Database...")
+
+        text = load_pdf(
+            "data/Report.pdf"
+        )
+
+        chunks = chunk_text(
+            text,
+            chunk_size=500,
+            overlap=100
+        )
+
+        print(f"Number of Chunks: {len(chunks)}")
+
+        embeddings = create_embeddings(
+            chunks
+        )
+
+        print(
+            f"Embedding Shape: {embeddings.shape}"
+        )
+
+        db.add(
+            embeddings,
+            chunks
+        )
+
+        db.save(
+            "storage/faiss.index",
+            "storage/chunks.json"
+        )
+
+        print("Vector Database Saved.")
+
+    # -----------------------------
+    # Search
+    # -----------------------------
+
     query = "شاتر چیست؟"
-    print(f"\nQuery: {query}")
 
-    query_embedding = create_query_embedding(query)
+    query_embedding = create_query_embedding(
+        query
+    )
 
     results = db.search(
         query_embedding,
         k=3
     )
 
-    print("\n" + "=" * 60)
-    print("Search Results")
+    print()
+
     print("=" * 60)
 
-    for i, chunk in enumerate(results, start=1):
+    print("Search Results")
 
-        print(f"\nResult {i}")
+    print("=" * 60)
+
+    for i, chunk in enumerate(
+        results,
+        start=1
+    ):
+
+        print()
+
+        print(f"Result {i}")
+
         print("-" * 30)
+
         print(chunk)
