@@ -1,4 +1,5 @@
 import faiss
+import json
 import numpy as np
 
 
@@ -33,8 +34,57 @@ class VectorDB:
 
         for idx in indices[0]:
 
-            results.append(
-                self.chunks[idx]
-            )
+            if idx != -1:
+                results.append(self.chunks[idx])
 
         return results
+
+    # -------------------------
+    # Save
+    # -------------------------
+
+    def save(
+        self,
+        index_path: str,
+        chunks_path: str
+    ):
+
+        faiss.write_index(
+            self.index,
+            index_path
+        )
+
+        with open(
+            chunks_path,
+            "w",
+            encoding="utf-8"
+        ) as f:
+
+            json.dump(
+                self.chunks,
+                f,
+                ensure_ascii=False,
+                indent=4
+            )
+
+    # -------------------------
+    # Load
+    # -------------------------
+
+    def load(
+        self,
+        index_path: str,
+        chunks_path: str
+    ):
+
+        self.index = faiss.read_index(
+            index_path
+        )
+
+        with open(
+            chunks_path,
+            "r",
+            encoding="utf-8"
+        ) as f:
+
+            self.chunks = json.load(f)

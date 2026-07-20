@@ -37,7 +37,7 @@ if __name__ == "__main__":
         chunk_size=500,
         overlap=100
     )
-    
+
     print(f"Number of Chunks: {len(chunks)}")
 
     # -----------------------------------
@@ -58,6 +58,18 @@ if __name__ == "__main__":
 
     print("Embeddings stored successfully.")
 
+    # -----------------------------
+    # Save Vector Database
+    # -----------------------------
+
+    db.save(
+        "storage/faiss.index",
+        "storage/chunks.json"
+    )
+
+    print()
+
+    print("Vector Database Saved.")
     # -----------------------------------
     # Semantic Search
     # -----------------------------------
