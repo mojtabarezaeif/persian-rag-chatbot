@@ -22,3 +22,9 @@ def create_embeddings(chunks: list[str]):
     )
 
     return embeddings
+
+def create_query_embedding(query: str):
+
+    embedding = model.encode([query])
+
+    return embedding

@@ -1,21 +1,34 @@
+import re
 import pymupdf
 
 
-def load_pdf(path: str) -> str:
+def clean_text(text: str) -> str:
     """
-    Load a PDF file and extract all text.
-
-    Args:
-        path: Path to PDF file.
-
-    Returns:
-        Extracted text.
+    Clean extracted PDF text.
     """
 
-    texts = []
+    # تبدیل چند فاصله به یک فاصله
+    text = re.sub(r"[ \t]+", " ", text)
 
-    with pymupdf.open(path) as doc:
-        for page in doc:
-            texts.append(page.get_text())
+    # تبدیل چند خط خالی به یک خط
+    text = re.sub(r"\n\s*\n", "\n", text)
 
-    return "\n".join(texts)
+    # حذف فاصله قبل از خط جدید
+    text = re.sub(r" +\n", "\n", text)
+
+    return text
+
+
+def load_pdf(path: str):
+
+    doc = pymupdf.open(path)
+
+    all_text = ""
+
+    for page in doc:
+
+        all_text += page.get_text()
+
+    doc.close()
+
+    return clean_text(all_text)

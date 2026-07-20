@@ -4,19 +4,8 @@ from typing import List
 def chunk_text(
     text: str,
     chunk_size: int = 500,
-    overlap: int = 50
+    overlap: int = 100
 ) -> List[str]:
-    """
-    Split text into overlapping chunks.
-
-    Args:
-        text: Input text.
-        chunk_size: Number of characters in each chunk.
-        overlap: Number of overlapping characters.
-
-    Returns:
-        List of text chunks.
-    """
 
     chunks = []
 
@@ -26,9 +15,7 @@ def chunk_text(
 
         end = start + chunk_size
 
-        chunk = text[start:end]
-
-        chunks.append(chunk)
+        chunks.append(text[start:end])
 
         start += chunk_size - overlap
 
