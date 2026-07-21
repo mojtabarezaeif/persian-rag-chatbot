@@ -5,19 +5,15 @@ model = SentenceTransformer(
 )
 
 
-def create_embeddings(chunks: list[str]):
-    """
-    Convert text chunks to vector embeddings.
+def create_embeddings(chunks):
 
-    Args:
-        chunks: List of text chunks.
-
-    Returns:
-        Numpy array of embeddings.
-    """
+    texts = [
+        chunk["text"]
+        for chunk in chunks
+    ]
 
     embeddings = model.encode(
-        chunks,
+        texts,
         show_progress_bar=True
     )
 

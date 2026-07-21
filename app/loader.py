@@ -2,18 +2,10 @@ import re
 import pymupdf
 
 
-def clean_text(text: str) -> str:
-    """
-    Clean extracted PDF text.
-    """
+def clean_text(text: str):
 
-    # تبدیل چند فاصله به یک فاصله
     text = re.sub(r"[ \t]+", " ", text)
-
-    # تبدیل چند خط خالی به یک خط
     text = re.sub(r"\n\s*\n", "\n", text)
-
-    # حذف فاصله قبل از خط جدید
     text = re.sub(r" +\n", "\n", text)
 
     return text
@@ -23,12 +15,19 @@ def load_pdf(path: str):
 
     doc = pymupdf.open(path)
 
-    all_text = ""
+    pages = []
 
-    for page in doc:
+    for page_number, page in enumerate(doc, start=1):
 
-        all_text += page.get_text()
+        text = clean_text(page.get_text())
+
+        pages.append(
+            {
+                "page": page_number,
+                "text": text
+            }
+        )
 
     doc.close()
 
-    return clean_text(all_text)
+    return pages

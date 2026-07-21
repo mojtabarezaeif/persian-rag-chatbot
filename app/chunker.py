@@ -2,21 +2,31 @@ from typing import List
 
 
 def chunk_text(
-    text: str,
+    pages: List[dict],
     chunk_size: int = 500,
     overlap: int = 100
-) -> List[str]:
+):
 
     chunks = []
 
-    start = 0
+    for page in pages:
 
-    while start < len(text):
+        text = page["text"]
+        page_number = page["page"]
 
-        end = start + chunk_size
+        start = 0
 
-        chunks.append(text[start:end])
+        while start < len(text):
 
-        start += chunk_size - overlap
+            end = start + chunk_size
+
+            chunks.append(
+                {
+                    "text": text[start:end],
+                    "page": page_number
+                }
+            )
+
+            start += chunk_size - overlap
 
     return chunks

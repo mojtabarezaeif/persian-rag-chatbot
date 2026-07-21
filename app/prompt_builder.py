@@ -1,12 +1,18 @@
 def build_prompt(
     question: str,
-    contexts: list[str]
+    contexts: list[dict]
 ) -> str:
-    """
-    Build the prompt for the LLM.
-    """
 
-    context_text = "\n\n".join(contexts)
+    # ابتدا مقدار اولیه
+    context_text = ""
+
+    # ساخت متن Contextها
+    for item in contexts:
+
+        context_text += (
+            f"[Page {item['page']}]\n"
+            f"{item['text']}\n\n"
+        )
 
     prompt = f"""
 شما یک دستیار هوش مصنوعی هستید.

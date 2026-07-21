@@ -49,7 +49,14 @@ class Retriever:
             reverse=True
         )
 
-        return [
-            item["text"]
-            for item, score in ranked[:k]
-        ]
+        results = []
+
+        for item, score in ranked[:k]:
+
+            item = item.copy()
+
+            item["rerank_score"] = float(score)
+
+            results.append(item)
+
+        return results

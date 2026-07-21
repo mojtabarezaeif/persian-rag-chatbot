@@ -12,19 +12,17 @@ class VectorDB:
 
         self.chunks = []
 
-    def add(self, embeddings: np.ndarray, chunks: list[str]):
+    def add(
+        self,
+        embeddings,
+        chunks
+    ):
 
         self.index.add(
             embeddings.astype("float32")
         )
 
-        for chunk in chunks:
-
-            self.chunks.append(
-                {
-                    "text": chunk
-                }
-            )
+        self.chunks.extend(chunks)
 
     def search(
         self,
