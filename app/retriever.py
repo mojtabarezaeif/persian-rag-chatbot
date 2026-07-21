@@ -1,12 +1,21 @@
+from sentence_transformers import CrossEncoder
+
 from app.embeddings import create_query_embedding
-from app.vectordb import VectorDB
 
 
 class Retriever:
 
-    def __init__(self, db: VectorDB):
+    def __init__(self, db):
 
         self.db = db
+
+        print("Loading CrossEncoder...")
+
+        self.reranker = CrossEncoder(
+            "cross-encoder/ms-marco-MiniLM-L-6-v2"
+        )
+
+        print("CrossEncoder Loaded.")
 
     def retrieve(
         self,
@@ -18,9 +27,29 @@ class Retriever:
             question
         )
 
-        results = self.db.search(
+        # مرحله اول
+        candidates = self.db.search(
             query_embedding,
-            k
+            k=10
         )
 
-        return results
+        # مرحله دوم (Re-ranking)
+        pairs = [
+            (question, item["text"])
+            for item in candidates
+        ]
+
+        scores = self.reranker.predict(
+            pairs
+        )
+
+        ranked = sorted(
+            zip(candidates, scores),
+            key=lambda x: x[1],
+            reverse=True
+        )
+
+        return [
+            item["text"]
+            for item, score in ranked[:k]
+        ]

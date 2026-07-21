@@ -18,7 +18,13 @@ class VectorDB:
             embeddings.astype("float32")
         )
 
-        self.chunks.extend(chunks)
+        for chunk in chunks:
+
+            self.chunks.append(
+                {
+                    "text": chunk
+                }
+            )
 
     def search(
         self,
@@ -33,10 +39,15 @@ class VectorDB:
 
         results = []
 
-        for idx in indices[0]:
+        for score, idx in zip(distances[0], indices[0]):
 
             if idx != -1:
-                results.append(self.chunks[idx])
+
+                item = self.chunks[idx].copy()
+
+                item["score"] = float(score)
+
+                results.append(item)
 
         return results
 
