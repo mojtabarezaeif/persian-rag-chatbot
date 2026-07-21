@@ -7,6 +7,13 @@ from app.embeddings import (
     create_query_embedding
 )
 from app.vectordb import VectorDB
+from app.schemas import (
+    QuestionRequest,
+    QuestionResponse
+)
+
+from app.retriever import Retriever
+from app.rag import RAG
 
 app = FastAPI(
     title="Persian RAG Chatbot",
@@ -14,6 +21,9 @@ app = FastAPI(
     description="Persian PDF Question Answering System"
 )
 
+db = VectorDB(384)
+retriever = None
+rag = None
 
 @app.get("/")
 def root():
@@ -21,6 +31,44 @@ def root():
         "message": "Persian RAG Chatbot API"
     }
 
+@app.post("/ask",response_model=QuestionResponse)
+def ask(request: QuestionRequest):
+
+    result = rag.ask(request.question)
+
+    return QuestionResponse(
+        question=result["question"],
+        contexts=result["contexts"],
+        answer=result["answer"]
+    )
+
+@app.on_event("startup")
+def startup():
+
+    global retriever
+
+    if db.exists(
+        "storage/faiss.index",
+        "storage/chunks.json"
+    ):
+
+        db.load(
+            "storage/faiss.index",
+            "storage/chunks.json"
+        )
+
+        print("Vector Database Loaded")
+
+    else:
+
+        raise Exception(
+            "Vector Database not found."
+        )
+
+    retriever = Retriever(db)
+    global rag
+
+    rag = RAG(retriever)
 
 if __name__ == "__main__":
 
