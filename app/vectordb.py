@@ -22,7 +22,14 @@ class VectorDB:
             embeddings.astype("float32")
         )
 
-        self.chunks.extend(chunks)
+        for chunk in chunks:
+
+            self.chunks.append(
+                {
+                    "text": chunk,
+                    "page": 0
+                }
+            )
 
     def search(
         self,
@@ -105,8 +112,12 @@ class VectorDB:
         chunks_path: str
     ):
 
-            return (
-                os.path.exists(index_path)
-                and
-                os.path.exists(chunks_path)
-            )
+        return (
+            os.path.exists(index_path)
+            and
+            os.path.exists(chunks_path)
+        )
+
+    def get_chunks(self):
+
+        return self.chunks

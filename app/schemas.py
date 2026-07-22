@@ -1,18 +1,21 @@
 from pydantic import BaseModel
 
 
-class QuestionRequest(BaseModel):
-    question: str
+class RetrievedChunk(BaseModel):
 
-
-class ContextItem(BaseModel):
     text: str
     page: int
     score: float
     rerank_score: float
 
 
-class QuestionResponse(BaseModel):
+class QuestionRequest(BaseModel):
+
     question: str
-    contexts: list[ContextItem]
+
+
+class QuestionResponse(BaseModel):
+
+    question: str
+    contexts: list[RetrievedChunk]
     answer: str
