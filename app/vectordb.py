@@ -22,14 +22,16 @@ class VectorDB:
             embeddings.astype("float32")
         )
 
-        for chunk in chunks:
+        self.chunks = chunks
 
-            self.chunks.append(
-                {
-                    "text": chunk,
-                    "page": 0
-                }
-            )
+        # for chunk in chunks:
+
+        #     self.chunks.append(
+        #         {
+        #             "text": chunk["text"],
+        #             "page": chunk["page"]
+        #         }
+        #     )
 
     def search(
         self,

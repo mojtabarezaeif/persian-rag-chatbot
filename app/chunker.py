@@ -14,6 +14,11 @@ def chunk_text(
         text = page["text"]
         page_number = page["page"]
 
+        text = text.strip()
+
+        if len(text) < 80:
+            continue
+
         start = 0
 
         while start < len(text):
