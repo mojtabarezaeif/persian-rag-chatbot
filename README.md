@@ -18,3 +18,4 @@ A Retrieval-Augmented Generation (RAG) system for answering questions from Persi
 - Hugging Face
 - FAISS
 - Docker
+
